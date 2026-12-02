@@ -16,6 +16,7 @@ float player2Y;
 
 int score1, score2;
 int maxScore = 5;
+int winner = 0;
 
 boolean inPausa = false;
 boolean wPremuto = false;
@@ -25,8 +26,8 @@ boolean kPremuto = false;
 
 void setup() {
   size(800, 600);
-  posX = width/2;
-  posY = height/2;
+  frameRate(60);
+  resetBall();
   velX = 3;
   velY = 4;
 
@@ -34,7 +35,7 @@ void setup() {
   player1Y = 50;
   player2X = width - 50;
   player2Y = 50;
-  
+
   score1 = 0;
   score2 = 0;
 
@@ -44,34 +45,31 @@ void setup() {
 void draw() {
   background(0);
 
-  
-
-  if ( !inPausa ) {
+  if ( !inPausa && winner == 0 ) {
     moveBall();
     moveRacket();
-    
+
     checkGoal();
     checkBorder();
     checkRacket();
-    
-    drawBall();
-    drawRacket();
   }
 
- 
-
-
-
- 
-
-  
-
-  
-  
-  //println(frameRate);
+  drawBall();
+  drawRacket();
+  drawScore();
+  drawPause();
+  if ( winner != 0 ){
+    drawWinner(winner);
+  }
 }
+
 void keyPressed() {
   if ( key == 'p') inPausa = !inPausa;
+  else if ( key == ' ') {
+    winner = 0;
+    score1 = 0;
+    score2 = 0;
+  }
   else if ( key == 's') sPremuto = true;
   else if ( key == 'w') wPremuto = true;
   else if ( key == 'i') iPremuto = true;
@@ -85,12 +83,12 @@ void keyReleased() {
   else if ( key == 'k') kPremuto = false;
 }
 
-void moveBall(){
-   posX = posX + velX;
-   posY = posY + velY;
+void moveBall() {
+  posX = posX + velX;
+  posY = posY + velY;
 }
 
-void moveRacket(){
+void moveRacket() {
   if ( wPremuto )
     player1Y = player1Y-6;
   if ( sPremuto )
@@ -102,59 +100,97 @@ void moveRacket(){
     player2Y = player2Y+6;
 }
 
-void checkGoal(){
-   if ( posX > width - ballRadius  ) {
-    //velX = -velX;
-    println("ha fatto gol player 1");
-    score1++;
-    println(score1 + " - " + score2);
-    if ( score1 >= maxScore ){
-      println("score1 win");
-      score1 = 0;
-      score2 = 0; 
-    }
-    posX = width/2;
-    posY= height/2;
-  }
-  else if ( posX < ballRadius ){
-    println("ha fatto gol player 2");
-    score2++;
-    println(score1 + " - " + score2);
-    if ( score2 >= maxScore ){
-      println("score2 win");
-      score1 = 0;
-      score2 = 0; 
-    }
-    posX = width/2;
-    posY= height/2;
-    
+void checkGoal() {
+  if ( posX > width + ballRadius  ) {
+    setGoal(1);
+  } else if ( posX < - ballRadius ) {
+    setGoal(2);
   }
 }
 
-void checkBorder(){
+
+void setGoal(int player) {
+  println("ha fatto gol player " + player);
+  if ( player == 1 )
+    score1++;
+  else if ( player == 2 )
+    score2++;
+  else {
+    println("c'è un errore controlla perché mi hai passato un player inesistente " + player );
+    return;
+  }
+  println("score1 " + score1 + " score2 " + score2);
+  if ( score1 >= maxScore || score2 >= maxScore ) {
+    winner = player;
+    if ( player == 1 ) println("ha vinto player1");
+    else if ( player == 2 ) println("ha vinto player2");
+  }
+  resetBall();
+}
+
+void checkBorder() {
   if ( posY > height - ballRadius || posY < ballRadius ) {
     velY = -velY;
   }
 }
 
-void checkRacket(){
-     if ( posX > player1X - ballRadius && posX < player1X + playerW + ballRadius &&
-    posY > player1Y - ballRadius && posY < player1Y + playerH + ballRadius ) {
+boolean isCollidingWithRacket(float rx, float ry) {
+
+  boolean isColliding = posX > rx - ballRadius && posX < rx + playerW + ballRadius &&
+    posY > ry - ballRadius && posY < ry + playerH + ballRadius ;
+
+  return isColliding;
+}
+
+void checkRacket() {
+  if ( isCollidingWithRacket(player1X, player1Y) ) {
     velX = abs(velX);
-  } else if ( posX > player2X - ballRadius && posX < player2X + playerW + ballRadius &&
-    posY > player2Y - ballRadius && posY < player2Y + playerH + ballRadius ) {
+  } else if ( isCollidingWithRacket(player2X, player2Y ) ) {
     velX = -abs(velX);
   }
 }
 
-void drawBall(){
-  fill(255,255,255);
+void drawBall() {
+  fill(255, 255, 255);
   ellipse(posX, posY, ballRadius*2, ballRadius*2);
 }
 
-void drawRacket(){
-  
-   fill(255,255,255);
-   rect(player1X, player1Y, playerW, playerH);
-   rect(player2X, player2Y, playerW, playerH);
+void drawRacket() {
+
+  fill(255, 255, 255);
+  rect(player1X, player1Y, playerW, playerH);
+  rect(player2X, player2Y, playerW, playerH);
+}
+
+void resetBall() {
+  posX = width/2;
+  posY = height/2;
+}
+
+void drawScore() {
+  textSize(48);
+  textAlign(CENTER, TOP);
+  fill(255);
+  text(score1, width/2 - 80, 20);
+  text(score2, width/2 + 80, 20);
+}
+
+void drawPause() {
+  if ( inPausa ) {
+    textSize(64);
+    textAlign(CENTER, CENTER);
+    text("PAUSE", width/2, height/2);
+  }
+}
+
+void drawWinner(int player){
+  fill(0,180);
+  rect(0,0,width,height);
+  fill(255);
+  textAlign(CENTER,CENTER);
+  textSize(72);
+  text("PLAYER " + player + " WIN", width/2,height/2 - 40);
+  textSize(32);
+  text("press SPACE to play again", width/2, height/2 + 40 );
+
 }
