@@ -25,7 +25,6 @@ boolean kPremuto = false;
 
 void setup() {
   size(800, 600);
-  frameRate = 60;
   posX = width/2;
   posY = height/2;
   velX = 3;
@@ -45,14 +44,66 @@ void setup() {
 void draw() {
   background(0);
 
-  ellipse(posX, posY, ballRadius*2, ballRadius*2);
+  
 
   if ( !inPausa ) {
-    posX = posX + velX;
-    posY = posY + velY;
+    moveBall();
+    moveRacket();
+    
+    checkGoal();
+    checkBorder();
+    checkRacket();
+    
+    drawBall();
+    drawRacket();
   }
 
-  if ( posX > width - ballRadius  ) {
+ 
+
+
+
+ 
+
+  
+
+  
+  
+  //println(frameRate);
+}
+void keyPressed() {
+  if ( key == 'p') inPausa = !inPausa;
+  else if ( key == 's') sPremuto = true;
+  else if ( key == 'w') wPremuto = true;
+  else if ( key == 'i') iPremuto = true;
+  else if ( key == 'k') kPremuto = true;
+}
+
+void keyReleased() {
+  if ( key == 's') sPremuto = false;
+  else if ( key == 'w') wPremuto = false;
+  else if ( key == 'i') iPremuto = false;
+  else if ( key == 'k') kPremuto = false;
+}
+
+void moveBall(){
+   posX = posX + velX;
+   posY = posY + velY;
+}
+
+void moveRacket(){
+  if ( wPremuto )
+    player1Y = player1Y-6;
+  if ( sPremuto )
+    player1Y = player1Y+6;
+
+  if ( iPremuto )
+    player2Y = player2Y-6;
+  if ( kPremuto )
+    player2Y = player2Y+6;
+}
+
+void checkGoal(){
+   if ( posX > width - ballRadius  ) {
     //velX = -velX;
     println("ha fatto gol player 1");
     score1++;
@@ -78,44 +129,32 @@ void draw() {
     posY= height/2;
     
   }
+}
 
+void checkBorder(){
   if ( posY > height - ballRadius || posY < ballRadius ) {
     velY = -velY;
-    
   }
+}
 
-  if ( posX > player1X - ballRadius && posX < player1X + playerW + ballRadius &&
+void checkRacket(){
+     if ( posX > player1X - ballRadius && posX < player1X + playerW + ballRadius &&
     posY > player1Y - ballRadius && posY < player1Y + playerH + ballRadius ) {
     velX = abs(velX);
   } else if ( posX > player2X - ballRadius && posX < player2X + playerW + ballRadius &&
     posY > player2Y - ballRadius && posY < player2Y + playerH + ballRadius ) {
     velX = -abs(velX);
   }
-
-  if ( wPremuto )
-    player1Y = player1Y-6;
-  if ( sPremuto )
-    player1Y = player1Y+6;
-
-  if ( iPremuto )
-    player2Y = player2Y-6;
-  if ( kPremuto )
-    player2Y = player2Y+6;
-
-  rect(player1X, player1Y, playerW, playerH);
-  rect(player2X, player2Y, playerW, playerH);
-}
-void keyPressed() {
-  if ( key == 'p') inPausa = !inPausa;
-  else if ( key == 's') sPremuto = true;
-  else if ( key == 'w') wPremuto = true;
-  else if ( key == 'i') iPremuto = true;
-  else if ( key == 'k') kPremuto = true;
 }
 
-void keyReleased() {
-  if ( key == 's') sPremuto = false;
-  else if ( key == 'w') wPremuto = false;
-  else if ( key == 'i') iPremuto = false;
-  else if ( key == 'k') kPremuto = false;
+void drawBall(){
+  fill(255,255,255);
+  ellipse(posX, posY, ballRadius*2, ballRadius*2);
+}
+
+void drawRacket(){
+  
+   fill(255,255,255);
+   rect(player1X, player1Y, playerW, playerH);
+   rect(player2X, player2Y, playerW, playerH);
 }
