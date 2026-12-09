@@ -3,8 +3,12 @@ float posY;
 float velX;
 float velY;
 
+float ballRadius = 25;
+
 float player1Y;
 float player1X;
+float player1W = 20;
+float player1H = 100;
 
 boolean inPausa = false;
 boolean wPremuto = false;
@@ -27,19 +31,23 @@ void setup(){
 void draw(){
   background(0);
     
-  ellipse(posX,posY,50,50);
+  ellipse(posX,posY,ballRadius*2,ballRadius*2);
   
   if ( !inPausa ){
     posX = posX + velX;
     posY = posY + velY;
   } 
  
-  if ( posX > width || posX < 0 ){
+  if ( posX > width - ballRadius || posX < ballRadius ){
     velX = -velX;
   }
   
-  if ( posY > height || posY < 0 ){
+  if ( posY > height - ballRadius || posY < ballRadius ){
     velY = -velY;
+  }
+  
+  if ( posX > player1X && posX < player1X + player1W  && posY > player1Y && posY < player1Y + player1H ){
+     velX = abs(velX);
   }
   
   if ( wPremuto )
@@ -47,7 +55,7 @@ void draw(){
   if ( sPremuto )
     player1Y = player1Y+6;
     
-  rect(player1X,player1Y,20,100);
+  rect(player1X,player1Y,player1W,player1H);
 
 }
 void keyPressed(){
